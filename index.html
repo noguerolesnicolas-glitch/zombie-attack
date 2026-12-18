@@ -213,6 +213,8 @@ body.perfLow::after{display:none}body.perfLow canvas{filter:none}
  .storage-preview{position:absolute;pointer-events:none;z-index:12;border:2px solid #a8d79a;background:#91c88735;border-radius:4px;box-sizing:border-box}
  .drag-float{box-sizing:border-box;opacity:.85}
  .storage-grid .inv-item{box-sizing:border-box}
+ #bleedHud{position:absolute;top:100px;right:28px;color:#ffd7ce;background:#542922d9;border:1px solid #bb6455;padding:8px 12px;font:700 12px Arial;letter-spacing:.1em;pointer-events:none}
+ #bleedHud span{font-size:19px;vertical-align:middle;margin-right:5px}
  </style><!-- Embedded logo font: Oswald, SIL Open Font License 1.1.
 Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)
 
@@ -309,7 +311,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 --></head><body>
-<div id="hud"><div id="worldClock" aria-label="Hora del día"><span id="clockTime">18:00</span><small id="clockPhase">ATARDECER</small></div><div id="bossHud" hidden><div class="bossname"><span>EL COLOSO</span><span id="bossHP"></span></div><div class="bossTrack"><div id="bossHealth"></div></div></div><div id="bossNav"><span id="bossArrow" hidden>↑</span><span id="bossObjective" hidden></span></div><div id="vg"></div><div id="pz"></div><div id="dm"></div>
+<div id="hud"><div id="bleedHud" hidden><span aria-hidden="true">♥</span> SANGRANDO</div><div id="worldClock" aria-label="Hora del día"><span id="clockTime">18:00</span><small id="clockPhase">ATARDECER</small></div><div id="bossHud" hidden><div class="bossname"><span>EL COLOSO</span><span id="bossHP"></span></div><div class="bossTrack"><div id="bossHealth"></div></div></div><div id="bossNav"><span id="bossArrow" hidden>↑</span><span id="bossObjective" hidden></span></div><div id="vg"></div><div id="pz"></div><div id="dm"></div>
 <div id="tl"><div class="lb">SALUD</div><div class="bar"><i id="hp"></i><b id="hpt"></b></div><div class="lb">CHALECO</div><div class="bar a"><i id="ar"></i></div>
  <div class="lb">HAMBRE <span id="foodPct"></span></div><div class="bar"><i id="foodBar" style="background:#b49658"></i></div>
  <div class="lb">HIDRATACIÓN <span id="waterPct"></span></div><div class="bar"><i id="waterBar" style="background:#619fc3"></i></div>
@@ -339,7 +341,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  </div>
  <div id="inventoryDetail" role="status">Seleccioná un objeto.</div>
  <div class="inv-actions"><button id="equipInventory">Equipar mochila</button><button id="unequipBag">Quitar mochila</button>
- <button id="eatInventory">Comer</button><button id="drinkInventory">Beber agua</button></div>
+ <button id="useBandage">Usar venda</button><button id="eatInventory">Comer</button><button id="drinkInventory">Beber agua</button></div>
  <button id="closeInventory">Cerrar inventario</button></div>
  <div class="ov" id="gfx"><h2>GRÁFICOS Y AUDIO</h2><p>Calidad de render, sombras y efectos. F3: mostrar/ocultar estadísticas de rendimiento.</p>
 <button data-g="0">Baja</button><button data-g="1">Media</button><button data-g="2">Alta</button><div class="audioControls"><label for="vol-master">General<input id="vol-master" type="range" min="0" max="100" value="75"><output id="val-master">75%</output></label><label for="vol-fx">Efectos<input id="vol-fx" type="range" min="0" max="100" value="85"><output id="val-fx">85%</output></label><label for="vol-music">Música<input id="vol-music" type="range" min="0" max="100" value="45"><output id="val-music">45%</output></label><label for="vol-steps">Pasos<input id="vol-steps" type="range" min="0" max="100" value="66"><output id="val-steps">66%</output></label><label for="vol-zombies">Zombis<input id="vol-zombies" type="range" min="0" max="100" value="70"><output id="val-zombies">70%</output></label></div><button data-back id="gfxBack">Volver</button></div>
@@ -4530,9 +4532,9 @@ const grass=mkGrass();const grassOld=ctex(32,32,(g,w,h)=>{g.fillStyle='#46682c';
 const FT=['#5b5a55','#6b4f43','#4c5352','#70675a'].map(b=>ctex(64,64,(g,w,h)=>{g.fillStyle=b;g.fillRect(0,0,w,h);for(let i=0;i<140;i++){g.fillStyle=`rgba(0,0,0,${rnd(.05,.2)})`;g.fillRect(rnd(w),rnd(h),rnd(2,6),rnd(3,9))}for(let c=0;c<2;c++){const x=6+c*30,y=12;g.fillStyle='#0b1013';g.fillRect(x,y,22,34);if(gameRandom()<.5){g.fillStyle='#34464e';g.fillRect(x+1,y+1,9,15)}if(gameRandom()<.5){g.fillStyle='#000';g.beginPath();g.moveTo(x,y);g.lineTo(x+14,y+10);g.lineTo(x+6,y+18);g.lineTo(x+22,y+34);g.lineTo(x,y+34);g.fill()}g.fillStyle='#4c4c46';g.fillRect(x-2,y+34,26,3)}g.fillStyle='rgba(30,70,25,.4)';g.fillRect(0,rnd(h),w,rnd(3,9))}));
 
 // ---------- mundo ----------
-const BX=[];function addBox(x,z,w,d,h){BX.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,h:h||3})}
-function push(o,r){for(const b of BX){if(o===P && (P.y||0)>=b.h-.015)continue;const cx=Math.max(b.x0,Math.min(o.x,b.x1)),cz=Math.max(b.z0,Math.min(o.z,b.z1)),dx=o.x-cx,dz=o.z-cz,d2=dx*dx+dz*dz;if(d2<r*r){if(d2>1e-6){const d=Math.sqrt(d2),k=(r-d)/d;o.x+=dx*k;o.z+=dz*k}else{const a=[o.x-b.x0,b.x1-o.x,o.z-b.z0,b.z1-o.z],m=Math.min(...a);if(m==a[0])o.x=b.x0-r;else if(m==a[1])o.x=b.x1+r;else if(m==a[2])o.z=b.z0-r;else o.z=b.z1+r}}}}
-const inBox=(x,y,z)=>BX.some(b=>x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&y<b.h);
+const BX=[];function addBox(x,z,w,d,h,base=0){BX.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,h:base+(h||3),base})}
+function push(o,r){for(const b of BX){if(o===P && ((P.y||0)>=b.h-.015||(P.y||0)+1.65<=(b.base||0)))continue;if(o!==P&&b.base>0)continue;const cx=Math.max(b.x0,Math.min(o.x,b.x1)),cz=Math.max(b.z0,Math.min(o.z,b.z1)),dx=o.x-cx,dz=o.z-cz,d2=dx*dx+dz*dz;if(d2<r*r){if(d2>1e-6){const d=Math.sqrt(d2),k=(r-d)/d;o.x+=dx*k;o.z+=dz*k}else{const a=[o.x-b.x0,b.x1-o.x,o.z-b.z0,b.z1-o.z],m=Math.min(...a);if(m==a[0])o.x=b.x0-r;else if(m==a[1])o.x=b.x1+r;else if(m==a[2])o.z=b.z0-r;else o.z=b.z1+r}}}}
+const inBox=(x,y,z)=>BX.some(b=>x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&y<b.h&&y>=(b.base||0))||stationSlabs.some(b=>x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&y>STATION_Y-.23&&y<STATION_Y);
 const farGrass=grass.clone();farGrass.repeat.set(187,187);farGrass.needsUpdate=true;
 const outerGround=new T.Mesh(new T.PlaneGeometry(700,700),new T.MeshLambertMaterial({map:farGrass}));outerGround.rotation.x=-Math.PI/2;outerGround.position.y=-.06;S.add(outerGround);
 const gnd=new T.Mesh(new T.PlaneGeometry(240,240),new T.MeshLambertMaterial({map:grass}));gnd.rotation.x=-Math.PI/2;gnd.position.y=-.02;gnd.receiveShadow=true;S.add(gnd);
@@ -5012,28 +5014,69 @@ for(const z of [-87,87])for(const [x,w] of [[-51,76],[20,16]]){
   if(Math.sin(xx*4)>0)mk(G.box,M(0x3d5231),.22,1.1,.05,xx+.28,.58,z+.55,S);
  }
 }
-// Comisaría del distrito. Las paredes tienen huecos transitables.
+// Comisaría de dos plantas, con escalera y hueco de circulación.
 const stationRoof=new T.Group();S.add(stationRoof);
-{
- const brick=wallMat,concrete=M(0x68695e),floorMat=new T.MeshStandardMaterial({map:conc,roughness:.92}),trim=M(0x35454b),glass=M(0x293b45),wood=M(0x504535);
- const floor=mk(G.box,floorMat,16,.12,44,20,.01,0,S);floor.receiveShadow=true;
- function wall(x,z,w,d,h=3.6){mk(G.box,brick,w,h,d,x,h/2,z,S);addBox(x,z,w,d,h)}
- wall(27.7,0,.6,44);wall(20,-21.7,15.5,.6);wall(20,21.7,15.5,.6);
- wall(12.3,-12,.6,20);wall(12.3,12,.6,20);
- // La entrada queda abierta entre z=-2 y z=2.
- mk(G.box,concrete,.8,.65,4.8,12.3,3.4,0,S);
- for(const z of [-18,-13,-8,8,13,18]){
-  mk(G.box,trim,.08,1.65,2.7,11.95,2,z,S);
-  mk(G.box,glass,.09,1.39,2.4,11.89,2,z,S);
-  mk(G.box,concrete,.3,.14,2.9,11.9,1.15,z,S);
+const STATION_Y=3.4,stationSlabs=[];
+function stationFloor(x,z,oldY){
+ if(x<12.3||x>27.7||z< -21.7||z>21.7)return 0;
+ let f=0;
+ const stair=x>=21&&x<=24.4&&z>=-6.3&&z<=1.3;
+ if(stair){
+  const step=Math.min(20,Math.max(1,Math.floor((z+6.3)/7.6*20)+1)),top=step*STATION_Y/20;
+  if(oldY>=top-.23)f=top;
  }
+ const hole=x>20.6&&x<24.8&&z> -6.5&&z<1.3;
+ if(!hole&&oldY>=STATION_Y-.23)f=STATION_Y;
+ return f;
+}
+{
+ const brick=wallMat,concrete=M(0x68695e),trim=M(0x35454b),glass=M(0x293b45),wood=M(0x504535);
+ const tile=TX(256,256,(g,w,h)=>{
+  g.fillStyle='#535b56';g.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=32)for(let x=0;x<w;x+=32){
+   const v=(x*7+y*3)%15;g.fillStyle='rgb('+(103+v)+','+(111+v)+','+(103+v)+')';g.fillRect(x+1,y+1,30,30);
+  }
+ },8,8);
+ const floorMat=new T.MeshStandardMaterial({map:tile,roughness:.92});
+ mk(G.box,floorMat,15.4,.12,43.4,20,.0,0,S).receiveShadow=true;
+ function wall(x,z,w,d,h=3.4,base=0){
+  mk(G.box,brick,w,h,d,x,base+h/2,z,S);addBox(x,z,w,d,h,base);
+  if(w<.7)mk(G.box,trim,w+.04,.16,d+.02,x,base+.22,z,S);
+  else if(d<.7)mk(G.box,trim,w+.02,.16,d+.04,x,base+.22,z,S);
+ }
+ for(const base of [0,STATION_Y]){
+  wall(27.7,0,.6,44,3.4,base);wall(20,-21.7,15.5,.6,3.4,base);wall(20,21.7,15.5,.6,3.4,base);
+  if(base===0){wall(12.3,-12,.6,20);wall(12.3,12,.6,20)}
+  else wall(12.3,0,.6,43.4,3.4,base);
+  for(const z of [-18,-13,-8,8,13,18]){
+   mk(G.box,trim,.10,1.65,2.7,11.95,base+2,z,S);
+   mk(G.box,glass,.11,1.39,2.4,11.88,base+2,z,S);
+   mk(G.box,concrete,.3,.14,2.9,11.9,base+1.15,z,S);
+  }
+ }
+ mk(G.box,concrete,.8,.65,4.8,12.3,3.07,0,S);
  const sign=new T.Mesh(new T.PlaneGeometry(5.4,.85),facadeLabel('COMISARÍA','#263e52'));
- sign.position.set(11.84,3.36,0);sign.rotation.y=-Math.PI/2;S.add(sign);
- // Recepción con mostrador y bancos.
- mk(G.box,wood,1.15,1.0,4,17.5,.5,-3.5,S);addBox(17.5,-3.5,1.15,4,1);
+ sign.position.set(11.84,3.07,0);sign.rotation.y=-Math.PI/2;S.add(sign);
+ // Losas alrededor del hueco de la escalera.
+ function slab(x,z,w,d){
+  mk(G.box,floorMat,w,.22,d,x,STATION_Y-.11,z,S).receiveShadow=true;
+  stationSlabs.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2});
+ }
+ slab(16.45,0,8.3,43.4);slab(26.25,0,2.9,43.4);
+ slab(22.7,-14.1,4.2,15.2);slab(22.7,11.5,4.2,20.4);
+ for(let i=0;i<20;i++){
+  const top=(i+1)*STATION_Y/20,z=-6.3+(i+.5)*7.6/20;
+  mk(G.box,concrete,3.4,top,7.6/20+.01,22.7,top/2,z,S);
+  mk(G.box,trim,3.35,.025,.045,22.7,top+.01,z-7.6/40,S);
+ }
+ for(const x of [20.85,24.55]){
+  const rail=mk(G.box,trim,.075,.075,8.3,x,2.15,-2.5,S);rail.rotation.x=-Math.atan2(STATION_Y,7.6);
+  for(let i=0;i<=4;i++)mk(G.box,trim,.065,1,.065,x,.5+i*STATION_Y/4,-6.3+i*7.6/4,S);
+ }
+ // Recepción, celdas y calabozo en planta baja.
+ mk(G.box,wood,1.15,1,4,17.5,.5,-3.5,S);addBox(17.5,-3.5,1.15,4,1);
  for(const z of [4,6]){mk(G.box,trim,1.1,.45,1.5,14,.25,z,S);addBox(14,z,1.1,1.5,.45)}
- // Pasillo, celdas y calabozo al fondo.
- for(const [lo,hi] of [[-21.4,-20],[-16,-15],[-12,-10],[-8,-7]])wall(20,(lo+hi)/2,.25,hi-lo,2.9);
+ for(const [lo,hi] of [[-21.4,-20],[-16,-15],[-12,-10],[-8,-7]])wall(20,(lo+hi)/2,.25,hi-lo);
  wall(24,-6.7,7.2,.2,3.1);
  for(const z of [-20,-15,-10])wall(24,z,7.2,.2,3.2);
  for(const [lo,hi] of [[-20,-16],[-15,-12],[-10,-8]]){
@@ -5041,17 +5084,20 @@ const stationRoof=new T.Group();S.add(stationRoof);
   addBox(20,(lo+hi-.95)/2,.18,hi-.95-lo,2.75);
  }
  for(const z of [-18,-13]){mk(G.box,wood,2,.22,1,25,.55,z,S);addBox(25,z,2,1,.65)}
- // Armería con entrada por el pasillo central.
- wall(20,8,.25,3);wall(20,19,.25,5);
- wall(24,6.5,7.2,.25);
- for(const z of [10,16,20]){mk(G.box,trim,1.1,1.1,2.2,26.5,.55,z,S);addBox(26.5,z,1.1,2.2,1.1)}
- for(const [z,label] of [[-7,'CALABOZO'],[7.5,'ARMERÍA']]){
-  const m=new T.Mesh(new T.PlaneGeometry(2,.55),facadeLabel(label,'#334349'));m.position.set(19.8,2.7,z);m.rotation.y=-Math.PI/2;S.add(m);
+ // Armería en la planta alta, con acceso desde el descanso.
+ wall(20,13,.25,11,3.4,STATION_Y);
+ wall(20.95,7.4,1.1,.25,3.4,STATION_Y);wall(25.8,7.4,3.6,.25,3.4,STATION_Y);
+ for(const z of [10,16,20]){
+  mk(G.box,trim,1.1,1.1,2.2,26.5,STATION_Y+.55,z,S);addBox(26.5,z,1.1,2.2,1.1,STATION_Y);
  }
- mk(G.box,concrete,16.6,.34,44.6,20,3.95,0,stationRoof);
- mk(G.box,trim,16.8,.13,44.8,20,4.15,0,stationRoof);
+ function label(x,y,z,name){
+  const m=new T.Mesh(new T.PlaneGeometry(2.4,.6),facadeLabel(name,'#334349'));m.position.set(x,y,z);m.rotation.y=-Math.PI/2;S.add(m);
+ }
+ label(19.8,2.8,-7,'CALABOZO');label(19.8,STATION_Y+2.6,13,'ARMERÍA');
+ label(20.5,2.8,-1,'ESCALERA');
+ mk(G.box,concrete,16.6,.34,44.6,20,6.97,0,stationRoof);
+ mk(G.box,trim,16.8,.13,44.8,20,7.17,0,stationRoof);
 }
-
 // Dos zonas exteriores conectadas a la avenida central.
 {
  let seed=197318;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -5289,6 +5335,7 @@ function pickSpawnPoint(){
  return anchor;
 }
 function zombieCanSee(z,dist){
+ if((P.y||0)>2)return false;
  const crouched=(P.crouch||0)>.5,range=crouched?8:19;
  if(dist>range)return false;
  const dx=P.x-z.x,dz=P.z-z.z;
@@ -5365,10 +5412,13 @@ const WK=['glock','shotgun','smg','ar','sniper'];
  WD.melee={n:'Hacha',tier:'Cuerpo a cuerpo',color:'#c9b385',mag:0,price:0};
  const EMPTY_ITEM={id:'unarmed',mag:0,res:0},EMPTY_META={n:'Manos',color:'#c9b385',sp:0,fov:62};
  function currentItem(){return inv?.[cur]||EMPTY_ITEM}
-function resetGame(){searchedBins.clear();clearLoot();selectedSlot=0;P.rations=0;P.waterBottles=0;P.landAnim=0;gridLayout={};gridSelected=null;quickSlots=Array(5).fill(null);ownedBags=[];wornBag=null;P.punchCd=0;P.punchT=0;P.crouch=0;Object.assign(P,{food:100,water:100,stamina:100,regenDelay:0,sprintLock:0});Z.forEach(z=>{disposeAnim(z.o);S.remove(z.g)});Z=[];zombieSequence=0;SPIT.forEach(s=>disposeFx(s.m));SPIT.length=0;EXP.forEach(e=>disposeFx(e.m));EXP.length=0;for(const e of TOX_RINGS)disposeFx(e);TOX_RINGS.clear();saveAfterFrame=false;sTime=0;lastGroan=-99;mzl.intensity=0;mzm.visible=false;Object.assign(P,{stepCd:0,shake:0,fl:0,shotAnim:0,reloadAnim:0,pz:0,x:-25,z:8,y:0,vy:0,grounded:true,jumpQueued:false,camY:0,yaw:1.35,pitch:.2,face:Math.PI,hp:100,ar:0,money:0,kick:0,cd:0,rl:0,fireT:0,az:0});inv=[];cur=0;P.looseAmmo=0;seedWorldItems();kills=score=hs=done=0;W={n:1,total:100000000,spawned:0,killed:0,rest:0,st:'go',spT:0,groupSector:-1,bossSpawned:false};quarantineGate.visible=false;showGun()}
+function resetGame(){searchedBins.clear();clearLoot();selectedSlot=0;P.rations=0;P.waterBottles=0;P.bandages=0;P.fullBandages=0;P.bleeding=false;P.landAnim=0;gridLayout={};gridSelected=null;quickSlots=Array(5).fill(null);ownedBags=[];wornBag=null;P.punchCd=0;P.punchT=0;P.crouch=0;Object.assign(P,{food:100,water:100,stamina:100,regenDelay:0,sprintLock:0});Z.forEach(z=>{disposeAnim(z.o);S.remove(z.g)});Z=[];zombieSequence=0;SPIT.forEach(s=>disposeFx(s.m));SPIT.length=0;EXP.forEach(e=>disposeFx(e.m));EXP.length=0;for(const e of TOX_RINGS)disposeFx(e);TOX_RINGS.clear();saveAfterFrame=false;sTime=0;lastGroan=-99;mzl.intensity=0;mzm.visible=false;Object.assign(P,{stepCd:0,shake:0,fl:0,shotAnim:0,reloadAnim:0,pz:0,x:-25,z:8,y:0,vy:0,grounded:true,jumpQueued:false,camY:0,yaw:1.35,pitch:.2,face:Math.PI,hp:100,ar:0,money:0,kick:0,cd:0,rl:0,fireT:0,az:0});inv=[];cur=0;P.looseAmmo=0;seedWorldItems();kills=score=hs=done=0;W={n:1,total:100000000,spawned:0,killed:0,rest:0,st:'go',spT:0,groupSector:-1,bossSpawned:false};quarantineGate.visible=false;showGun()}
 // Iconos de inventario dibujados en SVG.
 function itemIcon(id){
  const icons={
+ money:'<path d="M5 12h54v25H5z" fill="#87a86d"/><path d="M10 16h44v17H10z" fill="none" stroke="#4b6742"/><circle cx="32" cy="24" r="8" fill="#c2d6a3"/>',
+ bandage:'<path d="M11 30L44 8l10 14-33 22z" fill="#e4d7bb"/><path d="M22 25l11 14 12-8-11-14z" fill="#b78d6b"/><path d="M15 31l7 9m20-28 8 10" fill="none" stroke="#917b62"/>',
+ fullbandage:'<path d="M8 11q0-5 5-5h38q5 0 5 5v28q0 5-5 5H13q-5 0-5-5z" fill="#e1d6c1"/><path d="M27 12h10v9h9v9h-9v9H27v-9h-9v-9h9z" fill="#b84b43"/>',
  bag:'<path d="M23 12V7q9-8 18 0v5" fill="none" stroke="#809eaa" stroke-width="4"/><path d="M13 19q0-12 19-12t19 12v22H13z" fill="#527d95"/><path d="M18 27q14-5 28 0v12H18z" fill="#33596d"/><path d="M21 30h22" fill="none" stroke="#a6b5b6"/>',
  glock:'<path d="M5 9h48v12H30l-6 5-4 15H8l5-20H5z"/><path d="M30 22h10l-3 7H25" fill="none"/>',
  shotgun:'<path d="M3 19h14l5-5h38v6H26l-6 5-5 9H5z"/><path d="M31 21h23v4H30z"/>',
@@ -5474,51 +5524,57 @@ function searchBin(){
 }
 const lootGeo=new T.RingGeometry(.30,.39,24),lootMat=new T.MeshBasicMaterial({color:0xd6b86c,transparent:true,opacity:.8,side:T.DoubleSide,depthWrite:false});
 function seedWorldItems(){
- const placements=[['glock',23,-1],['melee',23,15],['shotgun',23,10],['smg',23,14],['ar',24,18],['sniper',24,20],['ammo',22,12],['schoolbag',-30,12],['hikingbag',-60,-35],['melee',-28,12],['food',-22,15],['glock',-17,-12],['ammo',-25,-19],
+ const placements=[['bandage',16,1],['fullbandage',18,-5],['glock',22.2,9],['melee',23,15],['shotgun',23,10],['smg',23,14],['ar',24,18],['sniper',24,20],['ammo',22,12],['bandage',18,-32],['fullbandage',-30,35],['schoolbag',-30,12],['hikingbag',-60,-35],['melee',-28,12],['food',-22,15],['glock',-17,-12],['ammo',-25,-19],
  ['water',-32,22],['food',-58,-38],['shotgun',-79,36],['ammo',-81,42],
  ['smg',-16,40],['water',-25,52],['melee',-60,16],['food',-81,-48],['ar',12,-53],['sniper',19,68]];
  for(const [type,x,z] of placements){
   let point=null;
   for(let r=0;r<=5&&!point;r+=.5)for(let a=0;a<8;a++){
    const xx=x+Math.cos(a*Math.PI/4)*r,zz=z+Math.sin(a*Math.PI/4)*r;
-   if(clearAt(xx,zz,.7)){point=[xx,zz];break}
+   if((z>=8&&x>=21&&x<=24?true:clearAt(xx,zz,.7))&&!(x>=21&&z>=8&&(xx<21||xx>25||zz<8||zz>21))){point=[xx,zz];break}
   }
-  if(point)addLoot(point[0],point[1],type,type==='ammo'?12:1);
+  if(point)addLoot(point[0],point[1],type,type==='ammo'?12:1,x>=21&&z>=8&&z<=21?STATION_Y:0);
  }
 }
-function addLoot(x,z,type,amount){
- const mark=new T.Mesh(lootGeo,lootMat);mark.rotation.x=-Math.PI/2;mark.position.set(x,.045,z);S.add(mark);
- let beacon=null;
- if(BAG_TYPES[type]){
-  beacon=new T.Group();
-  const fabric=new T.MeshStandardMaterial({color:type==='schoolbag'?0x38576b:0x515b3e,roughness:.9});
-  const trim=new T.MeshStandardMaterial({color:0x263238,roughness:.82});
-  const body=new T.Mesh(new T.BoxGeometry(.32,.39,.17,2,2,1),fabric);body.position.y=.25;beacon.add(body);
-  const pocket=new T.Mesh(new T.BoxGeometry(.25,.16,.08),fabric);pocket.position.set(0,.19,.10);beacon.add(pocket);
-  const strap=new T.Mesh(new T.TorusGeometry(.071,.012,5,12,Math.PI),trim);strap.position.y=.45;beacon.add(strap);
-  const zip=new T.Mesh(new T.BoxGeometry(.21,.012,.01),trim);zip.position.set(0,.25,.143);beacon.add(zip);
-  beacon.position.set(x,.03,z);beacon.rotation.y=.5;S.add(beacon);
- }else if(WK.includes(type)||type==='melee'||type==='water'){
-  beacon=new T.Mesh(new T.OctahedronGeometry(.12),lootMat);
-  beacon.position.set(x,.38,z);S.add(beacon);
- }
- loot.push({x,z,type,amount,mark,beacon});
- if(loot.length>100){const old=loot.shift();S.remove(old.mark);if(old.beacon)disposeLootBeacon(old.beacon)}
+const lootLabels={glock:'PISTOLA',shotgun:'ESCOPETA',smg:'SUBFUSIL',ar:'AK',sniper:'FUSIL',melee:'HACHA',water:'AGUA',food:'COMIDA',ammo:'MUNICIÓN',money:'DINERO',schoolbag:'MOCHILA',hikingbag:'MOCHILA',bandage:'VENDA',fullbandage:'VENDA COMPLETA'};
+const lootMarkers=new Map();
+function lootMarker(type){
+ if(lootMarkers.has(type))return lootMarkers.get(type);
+ const color=['bandage','fullbandage'].includes(type)?'#b96255':['food','water'].includes(type)?'#74965c':'#b29b66';
+ const tex=TX(256,112,(g,w,h)=>{
+  g.fillStyle='rgba(19,27,25,.92)';g.fillRect(3,3,w-6,h-6);
+  g.strokeStyle=color;g.lineWidth=5;g.strokeRect(4,4,w-8,h-8);
+  const svg=itemIcon(BAG_TYPES[type]?'bag':type);
+  const doc=new DOMParser().parseFromString(svg,'image/svg+xml');
+  g.save();g.translate(93,5);g.scale(1.1,1.1);
+  for(const node of doc.querySelectorAll('path')){
+   const path=new Path2D(node.getAttribute('d')),fill=node.getAttribute('fill');
+   if(fill!=='none'){g.fillStyle=fill&&fill!=='currentColor'?fill:'#dce0d2';g.fill(path)}
+   g.strokeStyle=node.getAttribute('stroke')||'#26312a';g.lineWidth=Number(node.getAttribute('stroke-width')||1.3);g.stroke(path);
+  }
+  g.restore();g.fillStyle='#e4e8d9';g.font='bold 19px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(lootLabels[type]||'BOTÍN',w/2,83,w-16);
+ });
+ tex.encoding=T.sRGBEncoding;
+ const mat=new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false,depthTest:true});
+ lootMarkers.set(type,mat);return mat;
 }
-function disposeLootBeacon(b){
- S.remove(b);b.traverse(n=>{if(n.isMesh){n.geometry.dispose();if(b.isGroup)n.material.dispose()}});
+function addLoot(x,z,type,amount,y=0){
+ const mark=new T.Mesh(lootGeo,lootMat);mark.rotation.x=-Math.PI/2;mark.position.set(x,y+.075,z);S.add(mark);
+ const beacon=new T.Sprite(lootMarker(type));beacon.position.set(x,y+1.05,z);beacon.scale.set(1.15,.50,1);S.add(beacon);
+ loot.push({x,z,y,type,amount,mark,beacon});
+ if(loot.length>100){const old=loot.shift();removeLootVisual(old)}
 }
-function removeLootVisual(l){S.remove(l.mark);if(l.beacon)disposeLootBeacon(l.beacon)}
- function clearLoot(){for(const l of loot)removeLootVisual(l);loot.length=0}
+function removeLootVisual(l){S.remove(l.mark);if(l.beacon)S.remove(l.beacon)}
+function clearLoot(){for(const l of loot)removeLootVisual(l);loot.length=0}
 function dropLoot(z){
  const r=gameRandom();
- if(r<.34)addLoot(z.x,z.z,'ammo',6+Math.floor(gameRandom()*10));
+ if(r<.10)addLoot(z.x,z.z,'bandage',1);else if(r<.14)addLoot(z.x,z.z,'fullbandage',1);else if(r<.34)addLoot(z.x,z.z,'ammo',6+Math.floor(gameRandom()*10));
  else if(r<.67)addLoot(z.x,z.z,'food',1);
  else addLoot(z.x,z.z,'money',50+Math.floor(gameRandom()*151));
 }
 function nearLoot(){
  let best=null,dist=2.6;
- for(const l of loot){const d=Math.hypot(l.x-P.x,l.z-P.z);if(d<dist){best=l;dist=d}}
+ for(const l of loot){const d=Math.hypot(l.x-P.x,l.z-P.z);if(Math.abs((l.y||0)-(P.y||0))<1.5&&d<dist){best=l;dist=d}}
  return best;
 }
 function collectLoot(){
@@ -5538,6 +5594,8 @@ function collectLoot(){
   ownedBags.push(l.type);
   if(!wornBag){wornBag=l.type;note(BAG_TYPES[l.type].name+' equipada')}
   else note(BAG_TYPES[l.type].name+' guardada');
+ }else if(l.type==='bandage'||l.type==='fullbandage'){
+  const prop=l.type==='bandage'?'bandages':'fullBandages';P[prop]=Math.min(999,(P[prop]||0)+l.amount);note(l.type==='bandage'?'Venda guardada':'Venda completa guardada');
  }else if(l.type==='food'){P.rations=Math.min(999,(P.rations||0)+l.amount);note('+1 ración · '+keyLabel(keyMap.eat)+' para comer')}
  else if(l.type==='money'){P.money+=l.amount;note('+$'+l.amount+' ARS')}
  else if(l.type==='water'){P.waterBottles=Math.min(999,(P.waterBottles||0)+l.amount);note('Botella de agua guardada')}
@@ -5548,8 +5606,15 @@ function collectLoot(){
   if(l.type==='glock'){item.res=P.looseAmmo||0;P.looseAmmo=0}
   inv.push(item);addQuick('item:'+l.type);const qi=quickSlots.indexOf('item:'+l.type);if(qi>=0)selectedSlot=qi;syncQuick();showGun();note('Recogiste '+meta.n);
  }
- if(['food','water','ammo'].includes(l.type))addQuick(l.type);
+ if(['food','water','ammo','bandage','fullbandage'].includes(l.type))addQuick(l.type);
  syncQuick();showGun();removeLootVisual(l);loot.splice(loot.indexOf(l),1);
+}
+function useBandage(full=false){
+ const prop=full?'fullBandages':'bandages';
+ if(!P[prop]){note('No tenés esa venda');return}
+ if(P.hp>=100&&!P.bleeding){note('Salud completa');return}
+ P[prop]--;P.hp=Math.min(100,P.hp+(full?50:15));P.bleeding=false;
+ syncQuick();showGun();note(full?'Venda completa utilizada':'Venda utilizada');
 }
 function eatRation(){
  if(!P.rations){note('No tenés raciones');return}
@@ -5564,12 +5629,12 @@ const W_SAVED=['n','total','spawned','killed','rest','spT','groupLeft','groupX',
 const savedNumbers=(keys,obj)=>Object.fromEntries(keys.filter(k=>Number.isFinite(obj[k])).map(k=>[k,obj[k]]));
 let cachedSave=null,savePersistent=false,assetsReady=false,saveAfterFrame=false,sessionActive=false;
 function snapshot(){
- return {format:SAVE_FORMAT,version:SAVE_VERSION,worldSeed:WORLD_SEED,savedAt:Date.now(),p:{...savedNumbers(P_SAVED,P),grounded:!!P.grounded,rations:P.rations||0,waterBottles:P.waterBottles||0,gridLayout,searchedBins:[...searchedBins],quickSlots:[...quickSlots],ownedBags:[...ownedBags],wornBag,looseAmmo:P.looseAmmo||0},slot:selectedSlot,loot:loot.map(({x,z,type,amount})=>({x,z,type,amount})),inv:inv.map(({id,mag,res})=>({id,mag,res})),cur:Math.max(0,cur),kills,score,hs,done,sTime,zombieSequence,w:{...savedNumbers(W_SAVED,W),st:W.st,toxicWarn:!!W.toxicWarn,bossAdded:!!W.bossAdded,bossSpawned:!!W.bossSpawned},zombies:Z.filter(z=>!z.dead||z.blastPending).map(z=>({type:z.type,variant:z.variant,...savedNumbers(Z_SAVED,z),dead:!!z.dead,hit:!!z.hit,blastPending:!!z.blastPending,spitReleased:!!z.spitReleased,bossMode:z.bossMode,bossActive:!!z.bossActive,bossHit:!!z.bossHit})),projectiles:SPIT.map(s=>({x:s.m.position.x,y:s.m.position.y,z:s.m.position.z,vx:s.vx,vy:s.vy,vz:s.vz,l:s.l,trail:s.trail}))}
+ return {format:SAVE_FORMAT,version:SAVE_VERSION,worldSeed:WORLD_SEED,savedAt:Date.now(),p:{...savedNumbers(P_SAVED,P),grounded:!!P.grounded,rations:P.rations||0,waterBottles:P.waterBottles||0,bandages:P.bandages||0,fullBandages:P.fullBandages||0,bleeding:!!P.bleeding,gridLayout,searchedBins:[...searchedBins],quickSlots:[...quickSlots],ownedBags:[...ownedBags],wornBag,looseAmmo:P.looseAmmo||0},slot:selectedSlot,loot:loot.map(({x,z,y,type,amount})=>({x,z,y,type,amount})),inv:inv.map(({id,mag,res})=>({id,mag,res})),cur:Math.max(0,cur),kills,score,hs,done,sTime,zombieSequence,w:{...savedNumbers(W_SAVED,W),st:W.st,toxicWarn:!!W.toxicWarn,bossAdded:!!W.bossAdded,bossSpawned:!!W.bossSpawned},zombies:Z.filter(z=>!z.dead||z.blastPending).map(z=>({type:z.type,variant:z.variant,...savedNumbers(Z_SAVED,z),dead:!!z.dead,hit:!!z.hit,blastPending:!!z.blastPending,spitReleased:!!z.spitReleased,bossMode:z.bossMode,bossActive:!!z.bossActive,bossHit:!!z.bossHit})),projectiles:SPIT.map(s=>({x:s.m.position.x,y:s.m.position.y,z:s.m.position.z,vx:s.vx,vy:s.vy,vz:s.vz,l:s.l,trail:s.trail}))}
 }
 const validNum=(v,low,high)=>Number.isFinite(v)&&v>=low&&v<=high;
 function validateSave(d){
  if(!d||d.format!==SAVE_FORMAT||d.version!==SAVE_VERSION||d.worldSeed!==WORLD_SEED)throw Error('El archivo no es un guardado compatible de Zombie Attack.');
- if(!Number.isFinite(d.savedAt)||!d.p||!validNum(d.p.hp,.001,100)||!validNum(d.p.x,-87,58.5)||!validNum(d.p.z,-239,239)||!validNum(d.p.y,0,3)||!validNum(d.p.money,0,1e12))throw Error('Datos del jugador no válidos.');
+ if(!Number.isFinite(d.savedAt)||!d.p||!validNum(d.p.hp,.001,100)||!validNum(d.p.x,-87,58.5)||!validNum(d.p.z,-239,239)||!validNum(d.p.y,0,5)||!validNum(d.p.money,0,1e12))throw Error('Datos del jugador no válidos.');
  if(!Array.isArray(d.inv)||d.inv.length>6||!Number.isInteger(d.cur)||d.cur<0||(d.inv.length?d.cur>=d.inv.length:d.cur!==0)||!d.inv.every(s=>s&&Object.hasOwn(WD,s.id)&&Number.isInteger(s.mag)&&validNum(s.mag,0,WD[s.id].mag)&&Number.isInteger(s.res)&&validNum(s.res,0,999))||new Set(d.inv.map(s=>s.id)).size!==d.inv.length)throw Error('Inventario no válido.');
  const w=d.w;if(!w||!['go','rest'].includes(w.st)||!Number.isInteger(w.n)||!validNum(w.n,0,9999)||!Number.isInteger(w.total)||!validNum(w.total,0,1e8)||!Number.isInteger(w.spawned)||!validNum(w.spawned,0,w.total)||!Number.isInteger(w.killed)||!validNum(w.killed,0,w.spawned))throw Error('Estado de partida no válido.');
  if(!Array.isArray(d.zombies)||d.zombies.length>100||!d.zombies.every(z=>z&&['common','runner','heavy','spitter','exploder','boss'].includes(z.type)&&[null,'zombie1','zombie2','zombie3'].includes(z.variant)&&validNum(z.x,-120,120)&&validNum(z.z,-245,245)&&validNum(z.hp,-1e7,1e8)))throw Error('Enemigos no válidos.');
@@ -5620,6 +5685,8 @@ function restoreSave(d){
  ownedBags=Array.isArray(d.p.ownedBags)?[...new Set(d.p.ownedBags.filter(k=>Object.hasOwn(BAG_TYPES,k)))]:[];
  wornBag=ownedBags.includes(d.p.wornBag)?d.p.wornBag:null;
  quickSlots=Array.isArray(d.p.quickSlots)?Array.from({length:5},(_,i)=>typeof d.p.quickSlots[i]==='string'?d.p.quickSlots[i]:null):Array.from({length:5},(_,i)=>inv[i]?'item:'+inv[i].id:null);P.waterBottles=Number.isInteger(d.p.waterBottles)&&d.p.waterBottles>=0?Math.min(999,d.p.waterBottles):0;
+ P.bandages=Number.isInteger(d.p.bandages)?Math.max(0,Math.min(999,d.p.bandages)):0;
+ P.fullBandages=Number.isInteger(d.p.fullBandages)?Math.max(0,Math.min(999,d.p.fullBandages)):0;P.bleeding=!!d.p.bleeding;
  P.rations=Number.isInteger(d.p.rations)&&d.p.rations>=0?Math.min(999,d.p.rations):0;
  if(!arrangeGrid(inventoryEntries())&&!wornBag){
   wornBag='hikingbag';if(!ownedBags.includes(wornBag))ownedBags.push(wornBag);
@@ -5627,7 +5694,7 @@ function restoreSave(d){
  }
  clearLoot();
  if(Array.isArray(d.loot))for(const l of d.loot.slice(0,100)){
-  if(l&&validNum(l.x,-90,60)&&validNum(l.z,-239,239)&&['ammo','food','money','water',...WK,'melee','schoolbag','hikingbag'].includes(l.type)&&Number.isInteger(l.amount)&&l.amount>0&&l.amount<=1000)addLoot(l.x,l.z,l.type,l.amount);
+  if(l&&validNum(l.x,-90,60)&&validNum(l.z,-239,239)&&['ammo','food','money','water','bandage','fullbandage',...WK,'melee','schoolbag','hikingbag'].includes(l.type)&&Number.isInteger(l.amount)&&l.amount>0&&l.amount<=1000)addLoot(l.x,l.z,l.type,l.amount,l.y===STATION_Y?STATION_Y:0);
  }
  syncQuick();showGun();kills=d.kills;score=d.score;hs=d.hs;done=d.done;sTime=d.sTime;
  W={...W,...savedNumbers(W_SAVED,d.w),n:1,total:100000000,st:'go',bossSpawned:!!d.w.bossSpawned};
@@ -6028,8 +6095,8 @@ $('resetKeys').onclick=()=>{keyMap={...KEY_DEFAULTS};persistKeys();bindingAction
 // Distribución de la mochila en una cuadrícula de 10 por 7.
 // Bolsillos, mochilas y accesos rápidos.
 const BAG_TYPES={schoolbag:{name:'Mochila escolar',w:6,h:5,kg:.65},hikingbag:{name:'Mochila de viaje',w:7,h:6,kg:1.45}};
-const ITEM_SIZE={glock:[2,2],shotgun:[4,2],smg:[3,2],ar:[4,2],sniper:[5,2],melee:[2,3],water:[1,2],food:[2,2],ammo:[2,1],schoolbag:[2,3],hikingbag:[2,4]};
-const ITEM_KG={glock:.85,shotgun:3.4,smg:2.8,ar:3.6,sniper:4.8,melee:1.15,water:1.02,food:.32,ammo:.012};
+const ITEM_SIZE={bandage:[1,1],fullbandage:[2,1],glock:[2,2],shotgun:[4,2],smg:[3,2],ar:[4,2],sniper:[5,2],melee:[2,3],water:[1,2],food:[2,2],ammo:[2,1],schoolbag:[2,3],hikingbag:[2,4]};
+const ITEM_KG={bandage:.08,fullbandage:.24,glock:.85,shotgun:3.4,smg:2.8,ar:3.6,sniper:4.8,melee:1.15,water:1.02,food:.32,ammo:.012};
 let gridLayout={},gridSelected=null,gridDrag=null,quickSlots=Array(5).fill(null),ownedBags=[],wornBag=null;
 function restoreGrid(value){
  if(!value||typeof value!=='object')return;
@@ -6045,6 +6112,8 @@ function areaSize(area,bag=wornBag){
 function gridSize(id,rot){const [w,h]=ITEM_SIZE[id]||[1,1];return rot?[h,w]:[w,h]}
 function inventoryEntries(){
  const list=inv.map(i=>({key:'item:'+i.id,id:i.id,name:WD[i.id].n,count:1,kg:ITEM_KG[i.id]||0,weapon:true}));
+ if(P.bandages)list.push({key:'bandage',id:'bandage',name:'Venda',count:P.bandages,kg:ITEM_KG.bandage});
+ if(P.fullBandages)list.push({key:'fullbandage',id:'fullbandage',name:'Venda completa',count:P.fullBandages,kg:ITEM_KG.fullbandage});
  if(P.waterBottles)list.push({key:'water',id:'water',name:'Botella de agua',count:P.waterBottles,kg:ITEM_KG.water});
  if(P.rations)list.push({key:'food',id:'food',name:'Hamburguesa',count:P.rations,kg:ITEM_KG.food});
  if(P.looseAmmo)list.push({key:'ammo',id:'ammo',name:'Munición de pistola',count:P.looseAmmo,kg:ITEM_KG.ammo});
@@ -6202,6 +6271,7 @@ function renderInventory(){
  const chosen=entries.find(e=>e.key===gridSelected);
  $('inventoryDetail').textContent=chosen?chosen.name+' · '+(chosen.kg*chosen.count).toFixed(2)+' kg':gridSelected==='worn'&&wornBag?BAG_TYPES[wornBag].name:'Seleccioná o arrastrá un objeto.';
  $('equipInventory').disabled=!chosen?.bag;$('unequipBag').disabled=!wornBag;
+ $('useBandage').disabled=!(['bandage','fullbandage'].includes(chosen?.id)&&(P.hp<100||P.bleeding));
  $('eatInventory').disabled=!(P.rations>0&&P.food<100);$('drinkInventory').disabled=!(P.waterBottles>0&&P.water<100);
 }
 addEventListener('keydown',ev=>{
@@ -6231,6 +6301,10 @@ function closeInventory(){
  resumeGame();
 }
 $('closeInventory').onclick=closeInventory;
+$('useBandage').onclick=()=>{
+ const e=inventoryEntries().find(v=>v.key===gridSelected);
+ if(e&&['bandage','fullbandage'].includes(e.id)){useBandage(e.id==='fullbandage');renderInventory()}
+};
 $('eatInventory').onclick=()=>{eatRation();syncQuick();showGun();renderInventory()};
 addEventListener('keydown',e=>{
  // Captura antes de cualquier acción del juego, incluso Tab.
@@ -6299,7 +6373,8 @@ P.x+=mx*sp*dt;P.z+=mz*sp*dt;
 if(hasSelectedItem()&&m.l&&P.cd<=0&&P.rl<=0&&(d.auto||!latch.v)){wantFire=true;latch.v=1}
  if(!hasSelectedItem()&&m.l&&(P.punchCd||0)<=0){
  const q=quickSlots[selectedSlot];
- if(q==='food'){eatRation();syncQuick();showGun();m.l=0}
+ if(q==='bandage'||q==='fullbandage'){useBandage(q==='fullbandage');m.l=0}
+ else if(q==='food'){eatRation();syncQuick();showGun();m.l=0}
  else if(q==='water'){if(P.waterBottles>0&&P.water<100){P.waterBottles--;P.water=Math.min(100,P.water+45);note('Tomaste agua')}syncQuick();showGun();m.l=0}
  else if(!q||q==='item:melee')startPunch();
  }
@@ -6318,7 +6393,7 @@ if(P.jumpQueued){P.jumpQueued=false;if(P.grounded){P.vy=4.32;P.grounded=false;P.
 P.landAnim=Math.max(0,(P.landAnim||0)-dt);
 const wasGrounded=P.grounded,oldY=P.y||0;
 if(!P.grounded){P.jumpElapsed=(P.jumpElapsed||0)+dt;P.vy-=9.8*dt;P.y+=P.vy*dt}
-let floor=0;for(const b of BX){if(b.h<=1 && P.x>b.x0-.08&&P.x<b.x1+.08&&P.z>b.z0-.08&&P.z<b.z1+.08&&oldY>=b.h-.06)floor=Math.max(floor,b.h)}
+let floor=stationFloor(P.x,P.z,oldY);for(const b of BX){if(!b.base&&b.h<=1 && P.x>b.x0-.08&&P.x<b.x1+.08&&P.z>b.z0-.08&&P.z<b.z1+.08&&oldY>=b.h-.06)floor=Math.max(floor,b.h)}
 if(P.grounded&&oldY>floor+.05){P.grounded=false;P.vy=0}
 if(P.vy<=0&&P.y<=floor){P.y=floor;P.vy=0;P.grounded=true;if(!wasGrounded){P.landAnim=.22;if(!crouching)footstep(false,true)}}
 P.camY+=((P.y||0)-P.camY)*Math.min(1,dt*15);
@@ -6347,6 +6422,7 @@ updateDaylight(sTime,P.x,P.z);
 // Población continua: el mundo sigue activo durante los menús.
 if(sim){
  sTime+=dt;
+ if(P.bleeding){P.hp=Math.max(0,P.hp-dt*1.1);if(P.hp<=0){gameOver();return}}
  P.food=Math.max(0,P.food-dt*(100/1200));
  P.water=Math.max(0,P.water-dt*(100/720));
  if(P.food<=0||P.water<=0){
@@ -6406,7 +6482,10 @@ const dx=P.x-z.x,dz=P.z-z.z,dist=Math.hypot(dx,dz);z.ph+=dt;z.stag-=dt;z.cd-=dt;
  else if(chasing&&z.sc<=0&&dist<19&&dist>3.2&&sim&&z.stag<=0){z.sc=rnd(3.4,4.7);z.spitWind=.78;z.spitReleased=false;z.animAttack=(z.animAttack||0)+1;zSound(z,'zattack',.85);noiseLayer(240,.26,.12,'bandpass',0,1.5)}
  }
 if(chasing&&dist<reach&&z.cd<=0&&z.atk<=0){z.cd=1.38;z.atk=1.05;z.hit=false;z.animAttack=(z.animAttack||0)+1;zSound(z,'zattack',.78)}
-if(z.atk>0){z.atk-=dt;if(!z.hit&&z.atk<.65){z.hit=true;if(Math.hypot(P.x-z.x,P.z-z.z)<reach+.3&&sim)dmgP(z.dmg)}}
+if(z.atk>0){z.atk-=dt;if(!z.hit&&z.atk<.65){z.hit=true;if(Math.hypot(P.x-z.x,P.z-z.z)<reach+.3&&sim&&(P.y||0)<1.5){
+ const before=P.hp;dmgP(z.dmg);
+ if(P.hp>0&&P.hp<before&&gameRandom()<.35){P.bleeding=true;note('¡Estás sangrando!')}
+}}}
 for(const o of Z){if(o==z||o.dead)continue;const ox=z.x-o.x,oz=z.z-o.z,od=Math.hypot(ox,oz),mn=z.r+o.r;if(od<mn&&od>1e-4){z.x+=ox/od*(mn-od)*.5;z.z+=oz/od*(mn-od)*.5}}
 push(z,z.r);z.face=lerpA(z.face,ang,Math.min(1,dt*5));z.g.position.set(z.x,0,z.z);z.g.rotation.y=z.face;
 const w=Math.sin(z.ph*z.sp*2.2+i)*(walkNow?.55:.06)*Math.min(1,z.sp/1.5+.35),lim=z.lm===undefined?(z.lm=gameRandom()<.35?1:0):z.lm;z.o.legs[0].rotation.x=w;z.o.legs[1].rotation.x=-w*(lim?.5:1);z.o.shins[0].rotation.x=Math.max(0,-w)*1.1;z.o.shins[1].rotation.x=Math.max(0,w)*(lim?.3:1.1);z.o.tor.rotation.x=.3+Math.sin(z.ph*1.7+i)*.05;z.o.head.rotation.x=.25+Math.sin(z.ph*1.1+i)*.1;const at=z.atk>0?Math.sin(z.atk/1.05*Math.PI):0,ar=-1.15+Math.sin(z.ph*2+i)*.12-at*.6;z.o.arms[0].rotation.x=ar;z.o.arms[1].rotation.x=ar+(i%2?.25:-.1);z.o.arms[0].rotation.z=-.1;z.o.arms[1].rotation.z=.1;z.o.fore[0].rotation.x=-.5-at*.3;z.o.fore[1].rotation.x=-.8+Math.sin(z.ph*2.3)*.15;z.o.feet[0].rotation.x=-(z.o.legs[0].rotation.x+z.o.shins[0].rotation.x)*.8;z.o.feet[1].rotation.x=-(z.o.legs[1].rotation.x+z.o.shins[1].rotation.x)*.8;z.g.rotation.z=z.o.anim?0:Math.sin(z.ph*z.sp*1.1)*.05;animateZombie(z,dt,walkNow);
@@ -6415,6 +6494,7 @@ updFx(dt);for(const q of PP)if(q.l>0){q.l-=dt;q.v.y-=9*dt;q.m.position.addScaled
 for(const t of TR)if(t.l>0){t.l-=dt;if(t.l<=0)t.m.visible=false}
 // HUD
 hudElapsed+=dt;if(hudElapsed>=.08){hudElapsed=0;bossHUD();
+$('bleedHud').hidden=!P.bleeding;
 $('toxicStatus').textContent=P.pz>0?'ENVENENADO · '+Math.ceil(P.pz)+' s':Z.some(z=>z.blastPending&&Math.hypot(P.x-z.x,P.z-z.z)<7)?'¡PELIGRO! · EXPLOSIÓN TÓXICA':'';$('hp').style.width=Math.max(0,P.hp)+'%';$('pz').style.opacity=P.pz>0?.8:0;$('hp').style.background=P.pz>0?'#5a9a2a':'';$('hpt').textContent=Math.ceil(P.hp);$('ar').style.width=P.ar+'%';$('tr').textContent='$'+P.money;
 
  for(const [key,bar,label] of [['food','foodBar','foodPct'],['water','waterBar','waterPct'],['stamina','staBar','staPct']]){
