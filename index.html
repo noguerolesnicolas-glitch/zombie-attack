@@ -23,7 +23,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 -->
-<html lang="es"><head><meta charset="utf-8"><title>Zombie Attack · V53</title>
+<html lang="es"><head><meta charset="utf-8"><title>Zombie Attack · V54</title>
 <meta name="description" content="Zombie Attack · supervivencia en una ciudad postapocalíptica.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -7080,7 +7080,7 @@ const SP=[];
  }
 }
 
-const POP_TARGETS=[[4,9,4,3],[5,12,5,4],[6,15,6,5]];
+const POP_TARGETS=[[6,12,6,5],[8,18,7,7],[10,22,10,9]];
 function populationCounts(){
  const counts=[0,0,0,0,0];
  for(const z of Z)if(!z.dead&&z.type!=='boss')counts[spawnRegion(z.homeX??z.x,z.homeZ??z.z)]++;
@@ -7091,11 +7091,11 @@ function pickSpawnPoint(nearPlayer=false,region=null){
  const candidates=inArena?[[34,57],[34,68],[42,51.5],[42,72],[55,56],[55,68],[57,62]].map(([x,z])=>({x,z,sector:4})):SP;
  function valid(q){
   const d=Math.hypot(q.x-P.x,q.z-P.z);
-  return d>=(inArena?16:40)&&(!nearPlayer||d<=75)&&!insideZombieStairs(q.x,q.z)&&clearAt(q.x,q.z,.72)&&
+  return d>=(inArena?16:28)&&(!nearPlayer||d<=75)&&!insideZombieStairs(q.x,q.z)&&clearAt(q.x,q.z,.72)&&
    !Z.some(z=>!z.dead&&Math.hypot(z.x-q.x,z.z-q.z)<1.6);
  }
  const pool=candidates.filter(q=>(inArena?q.sector===4:q.sector!==4)&&
-  (region===null||q.sector===region)&&Math.hypot(q.x-P.x,q.z-P.z)>=(inArena?16:40)&&
+  (region===null||q.sector===region)&&Math.hypot(q.x-P.x,q.z-P.z)>=(inArena?16:28)&&
   (!nearPlayer||Math.hypot(q.x-P.x,q.z-P.z)<=75));
  if(!pool.length)return null;
  // Mantener pequeños grupos alrededor de un punto válido.
@@ -7114,16 +7114,16 @@ function pickSpawnPoint(nearPlayer=false,region=null){
  for(let i=0;i<Math.min(100,choices.length*2);i++){
   const q=choices[Math.floor(gameRandom()*choices.length)];
   if(!valid(q))continue;
-  W.groupX=q.x;W.groupZ=q.z;W.groupSector=q.sector;W.groupLeft=1+Math.floor(gameRandom()*3);
+  W.groupX=q.x;W.groupZ=q.z;W.groupSector=q.sector;W.groupLeft=1+Math.floor(gameRandom()*4);
   return q;
  }
  return null;
 }
 let populationRefresh=0;
 function refreshNearbyPopulation(dt){
- populationRefresh-=dt;if(populationRefresh>0)return;populationRefresh=25;
+ populationRefresh-=dt;if(populationRefresh>0)return;populationRefresh=12;
  const live=Z.filter(z=>!z.dead&&z.type!=='boss');
- if(live.filter(z=>Math.hypot(z.x-P.x,z.z-P.z)<75).length>=5+Math.round(2*NIGHT.level))return;
+ if(live.filter(z=>Math.hypot(z.x-P.x,z.z-P.z)<75).length>=8+Math.round(4*NIGHT.level))return;
  // Reciclar únicamente zombis fuera de la zona visible.
  const q=pickSpawnPoint(true);if(!q)return;
  const far=live.filter(z=>!z.hotelLevel&&!z.steps&&!z.stationUp&&spawnRegion(z.homeX??z.x,z.homeZ??z.z)===q.sector&&Math.hypot(z.x-P.x,z.z-P.z)>125&&!z.blastPending);
@@ -7144,7 +7144,7 @@ function seedHotelResidents(){
 function populateWorld(dt){
  seedHotelResidents();
  W.spT-=dt;if(W.spT>0)return;
- const target=POP_TARGETS[gfx].map(n=>Math.round(n*(1+.2*NIGHT.level))),counts=populationCounts();
+ const target=POP_TARGETS[gfx].map(n=>Math.round(n*(1+.4*NIGHT.level))),counts=populationCounts();
  if(spawnRegion(P.x,P.z)===4&&counts[4]<4){
   const ok=spawnZ(4);W.spT=ok?.6:1.5;return;
  }
@@ -7155,7 +7155,7 @@ function populateWorld(dt){
   for(const region of missing){if(spawnZ(region)){ok=true;break}}
   // Al empezar se llena el mundo de una vez; después cada baja se repone despacio.
   if(!W.popReady)W.spT=ok?.24:1.5;
-  else W.spT=ok?rnd(40,70):8;
+  else W.spT=ok?rnd(15,30):6;
  }else{W.spT=6;W.popReady=true}
 }
 // V40. Navegación y cobertura. El índice se arma a partir de las colisiones reales.
