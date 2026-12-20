@@ -23,7 +23,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 -->
-<html lang="es"><head><meta charset="utf-8"><title>Zombie Attack · V52</title>
+<html lang="es"><head><meta charset="utf-8"><title>Zombie Attack · V53</title>
 <meta name="description" content="Zombie Attack · supervivencia en una ciudad postapocalíptica.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
@@ -440,6 +440,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .craft-row span{font:13px/1.4 Arial;color:#b5c5b4}
 .craft-row button{grid-column:2;grid-row:1 / 3;min-width:75px;padding:8px}
 #craftStatus{color:#d5dfd1;font:14px Arial;min-height:20px}
+.drag-float.discard{outline:2px solid #e06a57;background:#4a1d18e6!important}
+.drag-float.discard::after{content:'SOLTAR PARA DESCARTAR';display:block;font:700 9px Arial;letter-spacing:.1em;color:#ffb4a6;margin-top:3px}
+#discardInventory.danger:not(:disabled){border-color:#bc604a;color:#ffd2c7}
 #skillPanel{width:min(520px,94vw)}
 #skillHead{font:14px Arial;color:#d5dfd1;margin:6px 0 4px}#skillHead b{color:#f0d77a}
 #skillList{display:grid;gap:8px;margin:12px 0}
@@ -518,7 +521,7 @@ body.touch-mode #xpHud{display:none}
  <button id="tabSkills" role="tab" aria-selected="false">Habilidades</button></div>
  <div id="inventoryPanel">
  <div id="inventorySummary"></div>
- <p>Arrastrá objetos entre espacios. R rota el objeto seleccionado.</p>
+ <p>Arrastrá objetos entre espacios. R rota el objeto seleccionado. Soltalo fuera del inventario para descartarlo.</p>
  <div class="inventory-workspace">
   <section><h3>Barra rápida</h3><div id="invQuick"></div>
    <h3>Equipo</h3><div id="invBagSlot" data-bag-slot></div></section>
@@ -527,6 +530,7 @@ body.touch-mode #xpHud{display:none}
  </div>
  <div id="inventoryDetail" role="status">Seleccioná un objeto.</div>
  <div class="inv-actions"><button id="equipInventory">Equipar mochila</button><button id="unequipBag">Quitar mochila</button>
+ <button id="discardInventory" class="danger">Descartar</button>
  <button id="useMedicine">Usar medicinas</button><button id="useBandage">Usar venda</button><button id="eatInventory">Comer</button><button id="drinkInventory">Beber agua</button></div>
  </div><div id="craftPanel" hidden><h2>CRAFTEO</h2><div id="craftRecipes"></div>
  <div id="craftStatus" role="status"></div></div>
@@ -7076,7 +7080,7 @@ const SP=[];
  }
 }
 
-const POP_TARGETS=[[7,16,7,8],[10,24,10,10],[14,30,14,14]];
+const POP_TARGETS=[[4,9,4,3],[5,12,5,4],[6,15,6,5]];
 function populationCounts(){
  const counts=[0,0,0,0,0];
  for(const z of Z)if(!z.dead&&z.type!=='boss')counts[spawnRegion(z.homeX??z.x,z.homeZ??z.z)]++;
@@ -7087,11 +7091,11 @@ function pickSpawnPoint(nearPlayer=false,region=null){
  const candidates=inArena?[[34,57],[34,68],[42,51.5],[42,72],[55,56],[55,68],[57,62]].map(([x,z])=>({x,z,sector:4})):SP;
  function valid(q){
   const d=Math.hypot(q.x-P.x,q.z-P.z);
-  return d>=16&&(!nearPlayer||d<=75)&&!insideZombieStairs(q.x,q.z)&&clearAt(q.x,q.z,.72)&&
+  return d>=(inArena?16:40)&&(!nearPlayer||d<=75)&&!insideZombieStairs(q.x,q.z)&&clearAt(q.x,q.z,.72)&&
    !Z.some(z=>!z.dead&&Math.hypot(z.x-q.x,z.z-q.z)<1.6);
  }
  const pool=candidates.filter(q=>(inArena?q.sector===4:q.sector!==4)&&
-  (region===null||q.sector===region)&&Math.hypot(q.x-P.x,q.z-P.z)>=16&&
+  (region===null||q.sector===region)&&Math.hypot(q.x-P.x,q.z-P.z)>=(inArena?16:40)&&
   (!nearPlayer||Math.hypot(q.x-P.x,q.z-P.z)<=75));
  if(!pool.length)return null;
  // Mantener pequeños grupos alrededor de un punto válido.
@@ -7110,16 +7114,16 @@ function pickSpawnPoint(nearPlayer=false,region=null){
  for(let i=0;i<Math.min(100,choices.length*2);i++){
   const q=choices[Math.floor(gameRandom()*choices.length)];
   if(!valid(q))continue;
-  W.groupX=q.x;W.groupZ=q.z;W.groupSector=q.sector;W.groupLeft=2+Math.floor(gameRandom()*3);
+  W.groupX=q.x;W.groupZ=q.z;W.groupSector=q.sector;W.groupLeft=1+Math.floor(gameRandom()*3);
   return q;
  }
  return null;
 }
 let populationRefresh=0;
 function refreshNearbyPopulation(dt){
- populationRefresh-=dt;if(populationRefresh>0)return;populationRefresh=4;
+ populationRefresh-=dt;if(populationRefresh>0)return;populationRefresh=25;
  const live=Z.filter(z=>!z.dead&&z.type!=='boss');
- if(live.filter(z=>Math.hypot(z.x-P.x,z.z-P.z)<75).length>=10+Math.round(6*NIGHT.level))return;
+ if(live.filter(z=>Math.hypot(z.x-P.x,z.z-P.z)<75).length>=5+Math.round(2*NIGHT.level))return;
  // Reciclar únicamente zombis fuera de la zona visible.
  const q=pickSpawnPoint(true);if(!q)return;
  const far=live.filter(z=>!z.hotelLevel&&!z.steps&&!z.stationUp&&spawnRegion(z.homeX??z.x,z.homeZ??z.z)===q.sector&&Math.hypot(z.x-P.x,z.z-P.z)>125&&!z.blastPending);
@@ -7140,7 +7144,7 @@ function seedHotelResidents(){
 function populateWorld(dt){
  seedHotelResidents();
  W.spT-=dt;if(W.spT>0)return;
- const target=POP_TARGETS[gfx].map(n=>Math.round(n*(1+.6*NIGHT.level))),counts=populationCounts();
+ const target=POP_TARGETS[gfx].map(n=>Math.round(n*(1+.2*NIGHT.level))),counts=populationCounts();
  if(spawnRegion(P.x,P.z)===4&&counts[4]<4){
   const ok=spawnZ(4);W.spT=ok?.6:1.5;return;
  }
@@ -7149,8 +7153,10 @@ function populateWorld(dt){
   missing.sort((a,b)=>counts[a]/target[a]-counts[b]/target[b]);
   let ok=false;
   for(const region of missing){if(spawnZ(region)){ok=true;break}}
-  W.spT=ok?.24:1.5;
- }else W.spT=1.5;
+  // Al empezar se llena el mundo de una vez; después cada baja se repone despacio.
+  if(!W.popReady)W.spT=ok?.24:1.5;
+  else W.spT=ok?rnd(40,70):8;
+ }else{W.spT=6;W.popReady=true}
 }
 // V40. Navegación y cobertura. El índice se arma a partir de las colisiones reales.
 // Los grupos de 4 m incluyen un margen para medir el radio de cada cuerpo.
@@ -9132,8 +9138,13 @@ function moveDrag(ev){
  d.ghost.style.left=(ev.clientX+12)+'px';d.ghost.style.top=(ev.clientY+12)+'px';
  document.querySelectorAll('.drop-highlight').forEach(n=>n.classList.remove('drop-highlight'));
  clearDragPreview();
- const target=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('[data-area],[data-quick],[data-bag-slot]');
- d.target=null;if(!target)return;
+ const under=document.elementFromPoint(ev.clientX,ev.clientY),target=under?.closest('[data-area],[data-quick],[data-bag-slot]');
+ d.target=null;d.ghost.classList.remove('discard');
+ if(!target){
+  // Fuera de los paneles del inventario: soltar descarta el objeto.
+  if(d.key!=='worn'&&!under?.closest('.inventory-workspace,.inv-actions,.inv-tabs,#inventoryDetail,#closeInventory')){d.target={type:'discard'};d.ghost.classList.add('discard')}
+  return;
+ }
  if(target.dataset.area){
   const area=target.dataset.area,rect=target.getBoundingClientRect(),[aw]=areaSize(area),cell=rect.width/aw;
   const [w,h]=gridSize(d.id,d.rot),[,ah]=areaSize(area);
@@ -9169,6 +9180,7 @@ function finishDrag(ev,cancel=false){
     if(!arrangeGrid(inventoryEntries())){quickSlots=before;gridLayout=layout;note('No hay espacio para el objeto desplazado')}
    }
   }else if(t.type==='bag')switchBag(d.id,gridLayout[d.key]);
+  else if(t.type==='discard'){d.ghost.remove();gridDrag=null;if(!discardEntry(d.key)){syncQuick();showGun();renderInventory()}return}
  }
  d.ghost.remove();gridDrag=null;syncQuick();showGun();renderInventory();
 }
@@ -9202,7 +9214,7 @@ function renderInventory(){
  if(wornBag)draggable(b,'worn','bag');else{b.onpointerdown=b.onpointermove=b.onpointerup=b.onpointercancel=null}
  const chosen=entries.find(e=>e.key===gridSelected);
  $('inventoryDetail').textContent=chosen?chosen.name+' · '+(chosen.kg*chosen.count).toFixed(2)+' kg':gridSelected==='worn'&&wornBag?BAG_TYPES[wornBag].name:'Seleccioná o arrastrá un objeto.';
- $('equipInventory').disabled=!chosen?.bag;$('unequipBag').disabled=!wornBag;
+ $('equipInventory').disabled=!chosen?.bag;$('unequipBag').disabled=!wornBag;$('discardInventory').disabled=!chosen;
  $('useMedicine').disabled=!(P.medicines>0&&(P.hp<100||P.infected));
  $('useBandage').disabled=!(['bandage','fullbandage'].includes(chosen?.id)&&(P.hp<100||P.bleeding));
  $('eatInventory').disabled=!(P.rations>0&&P.food<100);$('drinkInventory').disabled=!(P.waterBottles>0&&P.water<100);
@@ -9217,6 +9229,27 @@ addEventListener('keydown',ev=>{
  const e=inventoryEntries().find(v=>v.key===gridSelected),p=gridLayout[gridSelected];
  if(e&&p){const q={...p,rot:!p.rot};if(gridFits(e.id,q,e.key,inventoryEntries())){gridLayout[e.key]=q;renderInventory()}}
 },true);
+// V53. Descartar: el objeto (toda la pila) queda en el piso como botín y se puede volver a juntar.
+function discardEntry(key){
+ const e=inventoryEntries().find(v=>v.key===key);if(!e)return false;
+ let type=e.id,amount=e.count;
+ if(e.weapon){
+  const i=inv.findIndex(v=>'item:'+v.id===key);if(i<0)return false;
+  const it=inv[i];if(it.id==='glock'&&it.res>0)P.looseAmmo=Math.min(999,(P.looseAmmo||0)+it.res);
+  inv.splice(i,1);if(cur>=inv.length)cur=Math.max(0,inv.length-1);amount=1;
+ }else if(e.bag){ownedBags=ownedBags.filter(b=>b!==e.id);amount=1}
+ else if(Object.hasOwn(MATERIALS,e.id))P.materials[e.id]=0;
+ else{
+  const prop={medicine:'medicines',wood:'wood',bandage:'bandages',fullbandage:'fullBandages',water:'waterBottles',food:'rations',smgAmmo:'smgAmmo',ammo:'looseAmmo'}[e.id];
+  if(!prop)return false;P[prop]=0;
+ }
+ delete gridLayout[key];quickSlots=quickSlots.map(k=>k===key?null:k);
+ const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw);
+ addLoot(P.x+fx*.9,P.z+fz*.9,type,amount,P.y||0);
+ note('Descartaste '+e.name+(amount>1?' ×'+amount:''));tn(240,.06,.12);
+ gridSelected=null;syncQuick();showGun();renderInventory();return true;
+}
+$('discardInventory').onclick=()=>{if(gridSelected&&gridSelected!=='worn')discardEntry(gridSelected)};
 $('equipInventory').onclick=()=>{
  const e=inventoryEntries().find(v=>v.key===gridSelected&&v.bag);
  if(e){switchBag(e.id,gridLayout[e.key]);syncQuick();showGun();renderInventory()}
